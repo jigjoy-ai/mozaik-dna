@@ -1,6 +1,6 @@
 {
 	"name": "@jigjoy/mozaik-rule-engine",
-	"version": "0.0.1",
+	"version": "0.0.2",
 	"description": "Rule engine with decorator-based rule composition",
 	"main": "dist/index.js",
 	"module": "dist/index.mjs",

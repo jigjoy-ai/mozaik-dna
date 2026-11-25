@@ -1,6 +1,6 @@
-import { Condition } from "./condition"
+import { ConditionContract } from "./condition"
 
 export interface ConditionRegistry {
-	get(id: string): Condition<any> | undefined
-	register(id: string, condition: Condition<any>): void
+	get(id: string): ConditionContract<any> | undefined
+	register(id: string, condition: ConditionContract<any>): void
 }

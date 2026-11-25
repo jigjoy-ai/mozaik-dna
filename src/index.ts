@@ -1,10 +1,10 @@
 import { ApplyPolicyUseCase } from "./application/find-and-execute-rule"
 import { RuleEvaluator } from "./application/rule-evaluator"
-import { Condition } from "./domain/condition"
+import { ConditionContract } from "./domain/condition"
 import { ConditionRegistry } from "./domain/condition-registry"
-import { Command } from "./domain/command"
+import { CommandContract } from "./domain/command"
 import { CommandRegistry } from "./domain/command-registry"
-import { InputResolver } from "./domain/input-resolver"
+import { InputResolverContract } from "./domain/input-resolver"
 import { InputResolverRegistry } from "./domain/input-resolver-registry"
 import { PolicyDefinition } from "./domain/policy-factory"
 import { RuleDefinition } from "./domain/rule"
@@ -16,8 +16,8 @@ export const inputResolverRegistry: InputResolverRegistry = new InMemoryInputRes
 export const conditionRegistry: ConditionRegistry = new InMemoryConditionRegistry()
 export const commandRegistry: CommandRegistry = new InMemoryCommandRegistry()
 
-function inputResolver(options: { name: string }) {
-	return function <T extends new () => InputResolver<unknown, unknown>>(
+function InputResolver(options: { name: string }) {
+	return function <T extends new () => InputResolverContract<unknown, unknown>>(
 		ResolverClass: T,
 		_context: ClassDecoratorContext,
 	): void {
@@ -25,8 +25,8 @@ function inputResolver(options: { name: string }) {
 	}
 }
 
-function condition(options: { name: string }) {
-	return function <T extends new () => Condition<unknown>>(
+function Condition(options: { name: string }) {
+	return function <T extends new () => ConditionContract<unknown>>(
 		ConditionClass: T,
 		_context: ClassDecoratorContext,
 	): void {
@@ -34,8 +34,11 @@ function condition(options: { name: string }) {
 	}
 }
 
-function command(options: { name: string }) {
-	return function <T extends new () => Command>(CommandClass: T, _context: ClassDecoratorContext): void {
+function Command(options: { name: string }) {
+	return function <T extends new () => CommandContract<unknown, unknown>>(
+		CommandClass: T,
+		_context: ClassDecoratorContext,
+	): void {
 		commandRegistry.register(options.name, new CommandClass())
 	}
 }
@@ -51,9 +54,9 @@ async function applyPolicy(policy: PolicyDefinition, input: unknown) {
 }
 
 export {
-	inputResolver,
-	condition,
-	command,
+	InputResolverContract,
+	ConditionContract,
+	CommandContract,
 	applyPolicy,
 	Condition,
 	Command,

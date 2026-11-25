@@ -1,6 +1,6 @@
-import { InputResolver } from "./input-resolver"
+import { InputResolverContract } from "./input-resolver"
 
 export interface InputResolverRegistry {
-	get(id: string): InputResolver<any, any>
-	register(id: string, resolver: InputResolver<any, any>): void
+	get(id: string): InputResolverContract<any, any> | undefined
+	register(id: string, resolver: InputResolverContract<any, any>): void
 }

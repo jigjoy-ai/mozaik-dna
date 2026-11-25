@@ -1,23 +1,23 @@
-export abstract class Condition<TState> {
+export abstract class ConditionContract<TState> {
 	abstract isSatisfiedBy(state: TState): Promise<boolean> | boolean
 
-	and(other: Condition<TState>): Condition<TState> {
-		return new AndCondition(this, other)
+	and(other: ConditionContract<TState>): ConditionContract<TState> {
+		return new AndConditionContract(this, other)
 	}
 
-	or(other: Condition<TState>): Condition<TState> {
-		return new OrCondition(this, other)
+	or(other: ConditionContract<TState>): ConditionContract<TState> {
+		return new OrConditionContract(this, other)
 	}
 
-	not(): Condition<TState> {
-		return new NotCondition(this)
+	not(): ConditionContract<TState> {
+		return new NotConditionContract(this)
 	}
 }
 
-export class AndCondition<TState> extends Condition<TState> {
+export class AndConditionContract<TState> extends ConditionContract<TState> {
 	constructor(
-		private readonly left: Condition<TState>,
-		private readonly right: Condition<TState>,
+		private readonly left: ConditionContract<TState>,
+		private readonly right: ConditionContract<TState>,
 	) {
 		super()
 	}
@@ -27,10 +27,10 @@ export class AndCondition<TState> extends Condition<TState> {
 	}
 }
 
-export class OrCondition<TState> extends Condition<TState> {
+export class OrConditionContract<TState> extends ConditionContract<TState> {
 	constructor(
-		private readonly left: Condition<TState>,
-		private readonly right: Condition<TState>,
+		private readonly left: ConditionContract<TState>,
+		private readonly right: ConditionContract<TState>,
 	) {
 		super()
 	}
@@ -40,8 +40,8 @@ export class OrCondition<TState> extends Condition<TState> {
 	}
 }
 
-export class NotCondition<TState> extends Condition<TState> {
-	constructor(private readonly condition: Condition<TState>) {
+export class NotConditionContract<TState> extends ConditionContract<TState> {
+	constructor(private readonly condition: ConditionContract<TState>) {
 		super()
 	}
 
