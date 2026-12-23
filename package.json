@@ -1,7 +1,7 @@
 {
 	"name": "@jigjoy/mozaik-rule-engine",
-	"version": "0.0.2",
-	"description": "Rule engine with decorator-based rule composition",
+	"version": "0.1.0",
+	"description": "Rule engine for the Adaptive DNA pattern: rules that run in code and decide how an AI agent behaves",
 	"main": "dist/index.js",
 	"module": "dist/index.mjs",
 	"types": "dist/index.d.ts",
@@ -38,7 +38,8 @@
 		"jigjoy",
 		"mozaik",
 		"rule-engine",
-		"policy-engine"
+		"ai-agents",
+		"adaptive-dna"
 	],
 	"license": "MIT",
 	"devDependencies": {

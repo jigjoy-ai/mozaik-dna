@@ -1,66 +1,68 @@
-import { ApplyPolicyUseCase } from "./application/find-and-execute-rule"
-import { RuleEvaluator } from "./application/rule-evaluator"
-import { ConditionContract } from "./domain/condition"
-import { ConditionRegistry } from "./domain/condition-registry"
-import { CommandContract } from "./domain/command"
-import { CommandRegistry } from "./domain/command-registry"
-import { InputResolverContract } from "./domain/input-resolver"
-import { InputResolverRegistry } from "./domain/input-resolver-registry"
-import { PolicyDefinition } from "./domain/policy-factory"
-import { RuleDefinition } from "./domain/rule"
-import { InMemoryConditionRegistry } from "@infrastructure/inmemory-condition-registry"
-import { InMemoryInputResolverRegistry } from "@infrastructure/inmemory-input-resolver-registry"
-import { InMemoryCommandRegistry } from "@infrastructure/inmemory-command-registry"
+import { ExpressGeneUseCase } from "./application/express-gene"
+import { GeneEvaluator } from "./application/gene-evaluator"
+import { ActivationContract } from "./domain/activation"
+import { ActivationRegistry } from "./domain/activation-registry"
+import { BehaviorContract } from "./domain/behavior"
+import { BehaviorRegistry } from "./domain/behavior-registry"
+import { DnaDefinition } from "./domain/dna-factory"
+import { GeneDefinition } from "./domain/gene"
+import { TranslationContract } from "./domain/translation"
+import { TranslationRegistry } from "./domain/translation-registry"
+import { InMemoryActivationRegistry } from "@infrastructure/inmemory-activation-registry"
+import { InMemoryBehaviorRegistry } from "@infrastructure/inmemory-behavior-registry"
+import { InMemoryTranslationRegistry } from "@infrastructure/inmemory-translation-registry"
 
-export const inputResolverRegistry: InputResolverRegistry = new InMemoryInputResolverRegistry()
-export const conditionRegistry: ConditionRegistry = new InMemoryConditionRegistry()
-export const commandRegistry: CommandRegistry = new InMemoryCommandRegistry()
+export const activationRegistry: ActivationRegistry = new InMemoryActivationRegistry()
+export const translationRegistry: TranslationRegistry = new InMemoryTranslationRegistry()
+export const behaviorRegistry: BehaviorRegistry = new InMemoryBehaviorRegistry()
 
-function InputResolver(options: { name: string }) {
-	return function <T extends new () => InputResolverContract<unknown, unknown>>(
-		ResolverClass: T,
+function Activation(options: { name: string }) {
+	return function <T extends new () => ActivationContract<any>>(
+		ActivationClass: T,
 		_context: ClassDecoratorContext,
 	): void {
-		inputResolverRegistry.register(options.name, new ResolverClass())
+		activationRegistry.register(options.name, new ActivationClass())
 	}
 }
 
-function Condition(options: { name: string }) {
-	return function <T extends new () => ConditionContract<unknown>>(
-		ConditionClass: T,
+function Translation(options: { name: string }) {
+	return function <T extends new () => TranslationContract<any, any>>(
+		TranslationClass: T,
 		_context: ClassDecoratorContext,
 	): void {
-		conditionRegistry.register(options.name, new ConditionClass())
+		translationRegistry.register(options.name, new TranslationClass())
 	}
 }
 
-function Command(options: { name: string }) {
-	return function <T extends new () => CommandContract<unknown, unknown>>(
-		CommandClass: T,
+function Behavior(options: { name: string }) {
+	return function <T extends new () => BehaviorContract<any, any>>(
+		BehaviorClass: T,
 		_context: ClassDecoratorContext,
 	): void {
-		commandRegistry.register(options.name, new CommandClass())
+		behaviorRegistry.register(options.name, new BehaviorClass())
 	}
 }
 
-const applyPolicyUseCase = new ApplyPolicyUseCase(
-	new RuleEvaluator(conditionRegistry),
-	inputResolverRegistry,
-	commandRegistry,
+const expressGeneUseCase = new ExpressGeneUseCase(
+	new GeneEvaluator(activationRegistry),
+	activationRegistry,
+	translationRegistry,
+	behaviorRegistry,
 )
 
-async function applyPolicy(policy: PolicyDefinition, input: unknown) {
-	return await applyPolicyUseCase.execute(policy, input)
+/** Finds the dominant gene that is active in this situation and performs its behavior. */
+async function expressGene(dna: DnaDefinition, situation: unknown) {
+	return await expressGeneUseCase.execute(dna, situation)
 }
 
 export {
-	InputResolverContract,
-	ConditionContract,
-	CommandContract,
-	applyPolicy,
-	Condition,
-	Command,
-	InputResolver,
-	PolicyDefinition,
-	RuleDefinition,
+	Activation,
+	ActivationContract,
+	Behavior,
+	BehaviorContract,
+	Translation,
+	TranslationContract,
+	DnaDefinition,
+	GeneDefinition,
+	expressGene,
 }
