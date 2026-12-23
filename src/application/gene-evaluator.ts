@@ -11,7 +11,7 @@ export class GeneEvaluator {
 
 		for (const gene of dna.getGenes()) {
 			const activation = this.activationRegistry.get(gene.getActivation())!
-			if (!(await activation.isActivatedBy(situation))) {
+			if (!(await activation.isSatisfiedBy(situation))) {
 				continue
 			}
 			if (!dominant || gene.getDominance() > dominant.getDominance()) {

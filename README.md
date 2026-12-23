@@ -60,21 +60,21 @@ The decorators register each class under its `name`. They are standard JavaScrip
 ```ts
 @Activation({ name: "edit-pending" })
 class EditPending extends ActivationContract<PendingEdit> {
-	isActivatedBy(edit: PendingEdit) {
+	isSatisfiedBy(edit: PendingEdit) {
 		return edit.path.length > 0
 	}
 }
 
 @Activation({ name: "revision-changed" })
 class RevisionChanged extends ActivationContract<PendingEdit> {
-	isActivatedBy(edit: PendingEdit) {
+	isSatisfiedBy(edit: PendingEdit) {
 		return edit.readRevision !== edit.currentRevision
 	}
 }
 
 @Activation({ name: "file-protected" })
 class FileProtected extends ActivationContract<PendingEdit> {
-	isActivatedBy(edit: PendingEdit) {
+	isSatisfiedBy(edit: PendingEdit) {
 		return edit.isProtected
 	}
 }

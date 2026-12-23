@@ -1,5 +1,5 @@
 export abstract class ActivationContract<TSituation> {
-	abstract isActivatedBy(situation: TSituation): Promise<boolean> | boolean
+	abstract isSatisfiedBy(situation: TSituation): Promise<boolean> | boolean
 
 	and(other: ActivationContract<TSituation>): ActivationContract<TSituation> {
 		return new AndActivationContract(this, other)
@@ -22,8 +22,8 @@ export class AndActivationContract<TSituation> extends ActivationContract<TSitua
 		super()
 	}
 
-	async isActivatedBy(situation: TSituation): Promise<boolean> {
-		return (await this.left.isActivatedBy(situation)) && (await this.right.isActivatedBy(situation))
+	async isSatisfiedBy(situation: TSituation): Promise<boolean> {
+		return (await this.left.isSatisfiedBy(situation)) && (await this.right.isSatisfiedBy(situation))
 	}
 }
 
@@ -35,8 +35,8 @@ export class OrActivationContract<TSituation> extends ActivationContract<TSituat
 		super()
 	}
 
-	async isActivatedBy(situation: TSituation): Promise<boolean> {
-		return (await this.left.isActivatedBy(situation)) || (await this.right.isActivatedBy(situation))
+	async isSatisfiedBy(situation: TSituation): Promise<boolean> {
+		return (await this.left.isSatisfiedBy(situation)) || (await this.right.isSatisfiedBy(situation))
 	}
 }
 
@@ -45,7 +45,7 @@ export class NotActivationContract<TSituation> extends ActivationContract<TSitua
 		super()
 	}
 
-	async isActivatedBy(situation: TSituation): Promise<boolean> {
-		return !(await this.activation.isActivatedBy(situation))
+	async isSatisfiedBy(situation: TSituation): Promise<boolean> {
+		return !(await this.activation.isSatisfiedBy(situation))
 	}
 }
