@@ -1,7 +1,7 @@
 {
-	"name": "@jigjoy/mozaik-rule-engine",
+	"name": "@jigjoy/mozaik-epigenetics",
 	"version": "0.1.0",
-	"description": "Rule engine for the Adaptive DNA pattern: rules that run in code and decide how an AI agent behaves",
+	"description": "Epigenetics for AI agents: rules that run in code and decide how an agent behaves in each situation",
 	"main": "dist/index.js",
 	"module": "dist/index.mjs",
 	"types": "dist/index.d.ts",
@@ -24,7 +24,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/jigjoy-ai/mozaik-rule-engine.git"
+		"url": "git+https://github.com/jigjoy-ai/mozaik-epigenetics.git"
 	},
 	"author": "Miodrag Vilotijević",
 	"scripts": {
@@ -39,7 +39,8 @@
 		"mozaik",
 		"rule-engine",
 		"ai-agents",
-		"adaptive-dna"
+		"epigenetics",
+		"agent-harness"
 	],
 	"license": "MIT",
 	"devDependencies": {

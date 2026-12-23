@@ -1,8 +1,8 @@
-# Mozaik Rule Engine
+# Mozaik Epigenetics
 
-Give your AI agent DNA: rules that run in code and decide how the agent behaves in each situation.
+Epigenetics for AI agents. Give your agent DNA: rules that run in code and decide how it behaves in each situation.
 
-The engine implements the **Adaptive DNA** pattern, also known as Epigenetics. In biology, cells with the same DNA behave differently, because their environment decides which genes are active. An agent can work the same way. Its DNA stays the same, and the situation decides which gene is expressed.
+In biology, cells with the same DNA behave differently, because their environment decides which genes are active. This is called epigenetics. An agent can work the same way. Its DNA stays the same, and the situation decides which gene is expressed.
 
 - **DNA** is the set of genes an agent carries.
 - A **gene** is one rule. It has three parts:
@@ -24,7 +24,7 @@ A gene protects only the places where your harness calls the engine, so call it 
 ## Install
 
 ```bash
-npm install @jigjoy/mozaik-rule-engine
+npm install @jigjoy/mozaik-epigenetics
 ```
 
 ## Usage
@@ -41,7 +41,7 @@ import {
 	Translator,
 	TranslatorContract,
 	expressGene,
-} from "@jigjoy/mozaik-rule-engine"
+} from "@jigjoy/mozaik-epigenetics"
 
 type PendingEdit = {
 	path: string
