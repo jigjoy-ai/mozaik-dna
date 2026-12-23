@@ -1,25 +1,23 @@
 # Mozaik DNA
 
-DNA for AI agents: hardcoded rules that the model can't skip, and that change only when you change them.
+DNA for AI agents: behavior enforced by code and swappable at runtime.
 
-In biology, cells with the same DNA behave differently, because their environment decides which genes are active. An agent can work the same way. Its DNA stays the same, and the situation decides which gene is expressed.
+An agent's **DNA** is its list of **behaviors**. Before the agent does something important, such as editing a file, your harness checks the list. The model doesn't do the check, so it can't skip a behavior. To change how the agent behaves, you change the list, even while the agent is running. That change is a **mutation**.
 
-- **DNA** is the set of genes an agent carries.
-- A **gene** is one rule. It has three parts:
-    - **Activator** decides if the gene is active in this situation.
-    - **Translator** maps the situation (state, context, event) to the input of the behavior.
-    - **Behavior** is what the agent does.
-- **Dominance** decides which gene is expressed when several are active.
+Each behavior in the DNA has:
 
-## Why not a skill or a prompt?
+- **Activator** decides if the behavior is active in this situation.
+- **Translator** maps the situation (state, context, event) to the input of the behavior.
+- **Behavior** is what the agent does.
+- **Dominance** decides which behavior is expressed when several are active.
 
-A skill is text. The model reads it and decides what to do with it, so it can misread a rule, forget it or leave it out.
+## Why not a skill or plain code?
 
-A gene is code. The model doesn't decide if it runs. Every time your harness calls `expressGene`, the engine checks every gene, and the agent can't change its DNA unless you give it a way to.
+- **A skill** is easy to change, but the model can misread it, forget it or leave it out.
+- **Plain code** can't be skipped, but it stays the same until you deploy it again.
+- **DNA** can't be skipped, and you can change it while the agent runs.
 
-Use a skill to teach the agent how to do something well. Use a gene for what must always hold, like "a protected file waits for approval".
-
-A gene protects only the places where your harness calls the engine, so call it before every step you want to guard.
+DNA works only where your harness calls the engine, so call it before every step you want to guard.
 
 ## Install
 
@@ -40,7 +38,7 @@ import {
 	DnaDefinition,
 	Translator,
 	TranslatorContract,
-	expressGene,
+	expressBehavior,
 } from "@jigjoy/mozaik-dna"
 
 type PendingEdit = {
@@ -53,7 +51,7 @@ type PendingEdit = {
 type EditInput = { path: string }
 ```
 
-The decorators register each class under its `name`. They are standard JavaScript decorators, so leave `experimentalDecorators` off, and import the files with your classes before you call `expressGene`.
+The decorators register each class under its `name`. They are standard JavaScript decorators, so leave `experimentalDecorators` off, and import the files with your classes before you call `expressBehavior`.
 
 ### Activator
 
@@ -120,14 +118,14 @@ class WaitForApproval implements BehaviorContract<EditInput, string> {
 
 ### DNA
 
-The gene with the highest `dominance` is expressed. If you leave it out, it is `0`. On a tie, the earlier gene is expressed.
+The active behavior with the highest `dominance` is expressed. If you leave it out, it is `0`. On a tie, the earlier one is expressed.
 
 ```ts
 const dna: DnaDefinition = {
-	genes: [
-		{ activator: "edit-pending", translator: "edit-input", behavior: "apply-edit" },
-		{ activator: "revision-changed", translator: "edit-input", behavior: "reconsider-edit", dominance: 10 },
-		{ activator: "file-protected", translator: "edit-input", behavior: "wait-for-approval", dominance: 20 },
+	behaviors: [
+		{ behavior: "apply-edit", activator: "edit-pending", translator: "edit-input" },
+		{ behavior: "reconsider-edit", activator: "revision-changed", translator: "edit-input", dominance: 10 },
+		{ behavior: "wait-for-approval", activator: "file-protected", translator: "edit-input", dominance: 20 },
 	],
 }
 ```
@@ -137,16 +135,31 @@ const dna: DnaDefinition = {
 ```ts
 const edit = { path: "src/app.ts", readRevision: "a1", currentRevision: "a1", isProtected: false }
 
-await expressGene(dna, edit)
+await expressBehavior(dna, edit)
 // "apply src/app.ts"
 
-await expressGene(dna, { ...edit, currentRevision: "b2" })
+await expressBehavior(dna, { ...edit, currentRevision: "b2" })
 // "reconsider src/app.ts"
 
-await expressGene(dna, { ...edit, currentRevision: "b2", isProtected: true })
+await expressBehavior(dna, { ...edit, currentRevision: "b2", isProtected: true })
 // "wait for approval of src/app.ts"
 ```
 
-If no gene is active, `expressGene` returns `undefined`.
+If no behavior is active, `expressBehavior` returns `undefined`.
 
-If a gene names an activator, translator or behavior that isn't registered, `expressGene` throws an error, even when that gene isn't active. A safeguard with a typo in its name should never be skipped silently.
+If the DNA names an activator, translator or behavior that isn't registered, `expressBehavior` throws an error, even when that behavior isn't active. A safeguard with a typo in its name should never be skipped silently.
+
+### Mutation
+
+Change, add or remove a behavior while the agent is running. The next `expressBehavior` call uses the new DNA.
+
+A release starts, so every edit now waits for approval:
+
+```ts
+dna.behaviors[0].behavior = "wait-for-approval"
+
+await expressBehavior(dna, edit)
+// "wait for approval of src/app.ts"
+```
+
+The package doesn't limit who can mutate the DNA. If you let the agent do it through a tool, decide which behaviors it may change.

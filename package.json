@@ -1,7 +1,7 @@
 {
 	"name": "@jigjoy/mozaik-dna",
-	"version": "0.1.0",
-	"description": "DNA for AI agents: hardcoded rules that the model can't skip",
+	"version": "0.2.0",
+	"description": "DNA for AI agents: behavior enforced by code and swappable at runtime",
 	"main": "dist/index.js",
 	"module": "dist/index.mjs",
 	"types": "dist/index.d.ts",
@@ -40,7 +40,6 @@
 		"rule-engine",
 		"ai-agents",
 		"agent-dna",
-		"epigenetics",
 		"agent-harness"
 	],
 	"license": "MIT",

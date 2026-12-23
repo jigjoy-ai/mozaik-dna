@@ -1,27 +1,27 @@
-import { Gene } from "./gene"
+import { DnaBehavior } from "./dna-behavior"
 
 export class Dna {
 	private id: string
-	private genes: Gene[]
+	private behaviors: DnaBehavior[]
 
-	constructor(id: string, genes: Gene[]) {
+	constructor(id: string, behaviors: DnaBehavior[]) {
 		this.id = id
-		this.genes = genes
+		this.behaviors = behaviors
 	}
 
-	addGene(gene: Gene): void {
-		this.genes.push(gene)
+	addBehavior(behavior: DnaBehavior): void {
+		this.behaviors.push(behavior)
 	}
 
-	removeGene(gene: Gene): void {
-		this.genes = this.genes.filter((g) => g.getId() !== gene.getId())
+	removeBehavior(behavior: DnaBehavior): void {
+		this.behaviors = this.behaviors.filter((b) => b.getId() !== behavior.getId())
 	}
 
 	getId(): string {
 		return this.id
 	}
 
-	getGenes(): readonly Gene[] {
-		return this.genes
+	getBehaviors(): readonly DnaBehavior[] {
+		return this.behaviors
 	}
 }
