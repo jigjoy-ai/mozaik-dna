@@ -1,36 +1,36 @@
 import { ExpressGeneUseCase } from "./application/express-gene"
 import { GeneEvaluator } from "./application/gene-evaluator"
-import { ActivationContract } from "./domain/activation"
-import { ActivationRegistry } from "./domain/activation-registry"
+import { ActivatorContract } from "./domain/activator"
+import { ActivatorRegistry } from "./domain/activator-registry"
 import { BehaviorContract } from "./domain/behavior"
 import { BehaviorRegistry } from "./domain/behavior-registry"
 import { DnaDefinition } from "./domain/dna-factory"
 import { GeneDefinition } from "./domain/gene"
-import { TranslationContract } from "./domain/translation"
-import { TranslationRegistry } from "./domain/translation-registry"
-import { InMemoryActivationRegistry } from "@infrastructure/inmemory-activation-registry"
+import { TranslatorContract } from "./domain/translator"
+import { TranslatorRegistry } from "./domain/translator-registry"
+import { InMemoryActivatorRegistry } from "@infrastructure/inmemory-activator-registry"
 import { InMemoryBehaviorRegistry } from "@infrastructure/inmemory-behavior-registry"
-import { InMemoryTranslationRegistry } from "@infrastructure/inmemory-translation-registry"
+import { InMemoryTranslatorRegistry } from "@infrastructure/inmemory-translator-registry"
 
-export const activationRegistry: ActivationRegistry = new InMemoryActivationRegistry()
-export const translationRegistry: TranslationRegistry = new InMemoryTranslationRegistry()
+export const activatorRegistry: ActivatorRegistry = new InMemoryActivatorRegistry()
+export const translatorRegistry: TranslatorRegistry = new InMemoryTranslatorRegistry()
 export const behaviorRegistry: BehaviorRegistry = new InMemoryBehaviorRegistry()
 
-function Activation(options: { name: string }) {
-	return function <T extends new () => ActivationContract<any>>(
-		ActivationClass: T,
+function Activator(options: { name: string }) {
+	return function <T extends new () => ActivatorContract<any>>(
+		ActivatorClass: T,
 		_context: ClassDecoratorContext,
 	): void {
-		activationRegistry.register(options.name, new ActivationClass())
+		activatorRegistry.register(options.name, new ActivatorClass())
 	}
 }
 
-function Translation(options: { name: string }) {
-	return function <T extends new () => TranslationContract<any, any>>(
-		TranslationClass: T,
+function Translator(options: { name: string }) {
+	return function <T extends new () => TranslatorContract<any, any>>(
+		TranslatorClass: T,
 		_context: ClassDecoratorContext,
 	): void {
-		translationRegistry.register(options.name, new TranslationClass())
+		translatorRegistry.register(options.name, new TranslatorClass())
 	}
 }
 
@@ -44,9 +44,9 @@ function Behavior(options: { name: string }) {
 }
 
 const expressGeneUseCase = new ExpressGeneUseCase(
-	new GeneEvaluator(activationRegistry),
-	activationRegistry,
-	translationRegistry,
+	new GeneEvaluator(activatorRegistry),
+	activatorRegistry,
+	translatorRegistry,
 	behaviorRegistry,
 )
 
@@ -56,12 +56,12 @@ async function expressGene(dna: DnaDefinition, situation: unknown) {
 }
 
 export {
-	Activation,
-	ActivationContract,
+	Activator,
+	ActivatorContract,
 	Behavior,
 	BehaviorContract,
-	Translation,
-	TranslationContract,
+	Translator,
+	TranslatorContract,
 	DnaDefinition,
 	GeneDefinition,
 	expressGene,

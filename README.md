@@ -6,8 +6,8 @@ The engine implements the **Adaptive DNA** pattern, also known as Epigenetics. I
 
 - **DNA** is the set of genes an agent carries.
 - A **gene** is one rule. It has three parts:
-    - **Activation** decides if the gene is active in this situation.
-    - **Translation** maps the situation (state, context, event) to the input of the behavior.
+    - **Activator** decides if the gene is active in this situation.
+    - **Translator** maps the situation (state, context, event) to the input of the behavior.
     - **Behavior** is what the agent does.
 - **Dominance** decides which gene is expressed when several are active.
 
@@ -33,13 +33,13 @@ A coding agent is about to edit a file. Usually it can go ahead. If another agen
 
 ```ts
 import {
-	Activation,
-	ActivationContract,
+	Activator,
+	ActivatorContract,
 	Behavior,
 	BehaviorContract,
 	DnaDefinition,
-	Translation,
-	TranslationContract,
+	Translator,
+	TranslatorContract,
 	expressGene,
 } from "@jigjoy/mozaik-rule-engine"
 
@@ -55,38 +55,38 @@ type EditInput = { path: string }
 
 The decorators register each class under its `name`. They are standard JavaScript decorators, so leave `experimentalDecorators` off, and import the files with your classes before you call `expressGene`.
 
-### Activation
+### Activator
 
 ```ts
-@Activation({ name: "edit-pending" })
-class EditPending extends ActivationContract<PendingEdit> {
+@Activator({ name: "edit-pending" })
+class EditPending extends ActivatorContract<PendingEdit> {
 	isSatisfiedBy(edit: PendingEdit) {
 		return edit.path.length > 0
 	}
 }
 
-@Activation({ name: "revision-changed" })
-class RevisionChanged extends ActivationContract<PendingEdit> {
+@Activator({ name: "revision-changed" })
+class RevisionChanged extends ActivatorContract<PendingEdit> {
 	isSatisfiedBy(edit: PendingEdit) {
 		return edit.readRevision !== edit.currentRevision
 	}
 }
 
-@Activation({ name: "file-protected" })
-class FileProtected extends ActivationContract<PendingEdit> {
+@Activator({ name: "file-protected" })
+class FileProtected extends ActivatorContract<PendingEdit> {
 	isSatisfiedBy(edit: PendingEdit) {
 		return edit.isProtected
 	}
 }
 ```
 
-Activations can be combined with `and`, `or` and `not`.
+Activators can be combined with `and`, `or` and `not`.
 
-### Translation
+### Translator
 
 ```ts
-@Translation({ name: "edit-input" })
-class EditInputTranslation implements TranslationContract<PendingEdit, EditInput> {
+@Translator({ name: "edit-input" })
+class EditInputTranslator implements TranslatorContract<PendingEdit, EditInput> {
 	translate(edit: PendingEdit) {
 		return { path: edit.path }
 	}
@@ -125,9 +125,9 @@ The gene with the highest `dominance` is expressed. If you leave it out, it is `
 ```ts
 const dna: DnaDefinition = {
 	genes: [
-		{ activation: "edit-pending", translation: "edit-input", behavior: "apply-edit" },
-		{ activation: "revision-changed", translation: "edit-input", behavior: "reconsider-edit", dominance: 10 },
-		{ activation: "file-protected", translation: "edit-input", behavior: "wait-for-approval", dominance: 20 },
+		{ activator: "edit-pending", translator: "edit-input", behavior: "apply-edit" },
+		{ activator: "revision-changed", translator: "edit-input", behavior: "reconsider-edit", dominance: 10 },
+		{ activator: "file-protected", translator: "edit-input", behavior: "wait-for-approval", dominance: 20 },
 	],
 }
 ```
@@ -149,4 +149,4 @@ await expressGene(dna, { ...edit, currentRevision: "b2", isProtected: true })
 
 If no gene is active, `expressGene` returns `undefined`.
 
-If a gene names an activation, translation or behavior that isn't registered, `expressGene` throws an error, even when that gene isn't active. A safeguard with a typo in its name should never be skipped silently.
+If a gene names an activator, translator or behavior that isn't registered, `expressGene` throws an error, even when that gene isn't active. A safeguard with a typo in its name should never be skipped silently.
