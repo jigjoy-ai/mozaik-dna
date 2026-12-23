@@ -1,11 +1,11 @@
-import { ExpressGeneUseCase } from "./application/express-gene"
-import { GeneEvaluator } from "./application/gene-evaluator"
+import { ExpressBehaviorUseCase } from "./application/express-behavior"
+import { BehaviorEvaluator } from "./application/behavior-evaluator"
 import { ActivatorContract } from "./domain/activator"
 import { ActivatorRegistry } from "./domain/activator-registry"
 import { BehaviorContract } from "./domain/behavior"
 import { BehaviorRegistry } from "./domain/behavior-registry"
 import { DnaDefinition } from "./domain/dna-factory"
-import { GeneDefinition } from "./domain/gene"
+import { BehaviorDefinition } from "./domain/dna-behavior"
 import { TranslatorContract } from "./domain/translator"
 import { TranslatorRegistry } from "./domain/translator-registry"
 import { InMemoryActivatorRegistry } from "@infrastructure/inmemory-activator-registry"
@@ -43,16 +43,16 @@ function Behavior(options: { name: string }) {
 	}
 }
 
-const expressGeneUseCase = new ExpressGeneUseCase(
-	new GeneEvaluator(activatorRegistry),
+const expressBehaviorUseCase = new ExpressBehaviorUseCase(
+	new BehaviorEvaluator(activatorRegistry),
 	activatorRegistry,
 	translatorRegistry,
 	behaviorRegistry,
 )
 
-/** Finds the dominant gene that is active in this situation and performs its behavior. */
-async function expressGene(dna: DnaDefinition, situation: unknown) {
-	return await expressGeneUseCase.execute(dna, situation)
+/** Finds the dominant behavior that is active in this situation and performs it. */
+async function expressBehavior(dna: DnaDefinition, situation: unknown) {
+	return await expressBehaviorUseCase.execute(dna, situation)
 }
 
 export {
@@ -63,6 +63,6 @@ export {
 	Translator,
 	TranslatorContract,
 	DnaDefinition,
-	GeneDefinition,
-	expressGene,
+	BehaviorDefinition,
+	expressBehavior,
 }

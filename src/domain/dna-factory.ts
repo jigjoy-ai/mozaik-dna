@@ -1,15 +1,15 @@
 import { Dna } from "./dna"
-import { Gene, GeneDefinition } from "./gene"
+import { DnaBehavior, BehaviorDefinition } from "./dna-behavior"
 
 export type DnaDefinition = {
-	genes: GeneDefinition[]
+	behaviors: BehaviorDefinition[]
 }
 
 export class DnaFactory {
 	static create(definition: DnaDefinition): Dna {
 		return new Dna(
 			crypto.randomUUID(),
-			definition.genes.map((gene) => Gene.create(gene)),
+			definition.behaviors.map((behavior) => DnaBehavior.create(behavior)),
 		)
 	}
 }
